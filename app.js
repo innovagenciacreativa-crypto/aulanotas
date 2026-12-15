@@ -13,6 +13,26 @@ mk('5.º Primaria',[['d21',21,10,'Actividad'],['d28',28,10,'Actividad'],['d03',3
 mk('6.º Primaria',[['d21',21,10,'Actividad'],['d28',28,10,'Actividad'],['d03',3,11,'Actividad'],['d11',11,11,'Actividad'],['em',17,11,'Examen mensual','monthly'],['d18',18,11,'Will / Going to'],['d25',25,11,'Will / Going to'],['a1',2,12,'Dictado'],['a2',2,12,'Práctica']],[['Eyal',{d28:15,d11:14,em:'NP',d18:14,d25:11,a1:15,a2:16}],['Mónica',{d28:20,d03:'I',d11:7,em:'NP',d18:'I',d25:10,a1:10,a2:18}],['Kaori',{d28:9,d03:'I',d11:8,em:'NP',d18:5,d25:7,a1:6,a2:6}],['Joaquín',{d28:16,d11:14,em:'NP',d18:12,d25:15,a1:12,a2:13}]]);
 mk('3.º Secundaria',[['d19',19,10,'Actividad'],['d26',26,10,'Actividad'],['ex',13,11,'Examen mensual','monthly'],['d16',16,11,'Actividad'],['d23',23,11,'Actividad'],['d30',30,11,'Actividad'],['a1',7,12,'Actividad 1'],['a2',7,12,'Actividad 2']],[['Kelsy',{d19:12,d26:17,ex:'NP',d16:'NP',d23:7,d30:'NP',a1:'NP'}],['Copi',{d19:7,d26:6,ex:'NP',d23:5,d30:7,a1:8,a2:7}],['Sol',{d19:19,d26:17,ex:15,d23:18,d30:17,a1:19,a2:13}],['Thiago',{d19:15,d26:15,ex:9,d16:'NP',d23:5,d30:11,a1:11,a2:5}],['Isabel',{d19:19,d26:18,ex:9,d23:18,d30:'NP',a1:14,a2:16}],['José Orlando',{d19:'NP',d26:5,ex:'NP',d23:14,d30:12,a1:12,a2:13}],['Neymar',{d19:19,d26:18,ex:'NP',d23:17,d30:'NP',a1:11,a2:12}],['Sebastián',{d19:'NP',d26:17,ex:'NP',d16:'NP',d23:17,d30:10,a1:10,a2:10}],['Berenice',{d19:18,d26:7,ex:9,d23:8,d30:10,a1:8,a2:8}]]);
 }
+function migrateComputacion(){
+  const plans=[
+    {grade:'5.º Primaria',days:[['2026-10-20','Teoría','class'],['2026-10-27','Práctica','practice'],['2026-11-03','Teoría','class'],['2026-11-10','Teoría (virtual)','class'],['2026-11-17','Práctica','practice'],['2026-11-24','Teoría','class'],['2026-12-01','Práctica','practice'],['2026-12-15','Práctica','practice']]},
+    {grade:'6.º Primaria',days:[['2026-10-22','Teoría','class'],['2026-10-29','Práctica','practice'],['2026-11-05','Teoría','class'],['2026-11-12','Práctica','practice'],['2026-11-19','Teoría','class'],['2026-11-26','Práctica','practice'],['2026-12-03','Práctica','practice']]}
+  ];
+  plans.forEach(plan=>{
+    if(db.courses.some(c=>c.grade===plan.grade&&c.subject==='Computación'&&c.period==='Bimestre IV'&&c.year===2026))return;
+    const source=db.courses.find(c=>c.grade===plan.grade&&c.subject==='Inglés');
+    if(!source)return;
+    const c={id:uid(),grade:plan.grade,section:source.section||'',subject:'Computación',period:'Bimestre IV',year:2026,weights:weights('Computación'),npPolicy:'zero',iPolicy:'exclude',assessments:[],students:[]};
+    plan.days.forEach(([date,title,category])=>c.assessments.push({id:uid(),date,title,type:category==='practice'?'Práctica':'Teoría',category,max:20}));
+    c.students=source.students.map(st=>({id:uid(),name:st.name,grades:{}}));
+    if(plan.grade==='5.º Primaria'){
+      const thiago=c.students.find(st=>st.name.toLowerCase()==='thiago');
+      const absent=c.assessments.find(a=>a.date==='2026-11-24');
+      if(thiago&&absent)thiago.grades[absent.id]='I';
+    }
+    db.courses.push(c);
+  });
+}
 function avg(c,s){let sums={},n={};c.assessments.forEach(a=>{let v=s.grades[a.id];if(v==='NP')v=c.npPolicy==='zero'?0:null;if(v==='I')v=c.iPolicy==='zero'?0:null;if(v!==''&&v!=null&&Number.isFinite(Number(v))){sums[a.category]=(sums[a.category]||0)+Number(v)/a.max*20;n[a.category]=(n[a.category]||0)+1}});let total=0,w=0;Object.keys(n).forEach(k=>{let z=Number(c.weights[k]||0);total+=sums[k]/n[k]*z;w+=z});return w?{v:total/w,w}:null}
 function nav(id){document.querySelectorAll('.screen').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.screen===id));if(id==='grades')search()}
 function dlg(id){$(id).showModal()}function close(id){$(id).close()}
@@ -43,5 +63,5 @@ $('renameProfile').onclick=()=>{let p=profiles.find(x=>x.id===active),n=prompt('
 $('setPin').onclick=()=>{let p=profiles.find(x=>x.id===active),v=prompt('PIN de 4 a 8 dígitos (vacío para quitar)');if(v!==null){if(v&&!/^\d{4,8}$/.test(v))return alert('PIN inválido');p.pin=v;persist()}};
 $('removePin').onclick=()=>{let p=profiles.find(x=>x.id===active);p.pin='';persist()};
 document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>{course=null;nav(b.dataset.screen)});
-db=profiles.find(p=>p.id===active)?.data||{courses:[]};if(!Array.isArray(db.courses))db.courses=[];seed();persist();render();applyTheme();$('themeToggle').onclick=()=>{localStorage.setItem(THEME,document.documentElement.dataset.theme==='dark'?'light':'dark');applyTheme()};
+db=profiles.find(p=>p.id===active)?.data||{courses:[]};if(!Array.isArray(db.courses))db.courses=[];seed();migrateComputacion();persist();render();applyTheme();$('themeToggle').onclick=()=>{localStorage.setItem(THEME,document.documentElement.dataset.theme==='dark'?'light':'dark');applyTheme()};
 })();
