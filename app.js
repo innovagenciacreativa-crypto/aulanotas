@@ -126,6 +126,7 @@ function registerBimontlyComputacion(){
       if(st.grades[exam.id]===undefined)st.grades[exam.id]=score;
     });
   });
+  db._computacionExamMarksInitialized=true;
 }
 function avg(c,s){let sums={},n={};c.assessments.forEach(a=>{let v=s.grades[a.id];if(v==='NP')v=c.npPolicy==='zero'?0:null;if(v==='I')v=c.iPolicy==='zero'?0:null;if(v!==''&&v!=null&&Number.isFinite(Number(v))){sums[a.category]=(sums[a.category]||0)+Number(v)/(Number(a.max)>0?Number(a.max):20)*20;n[a.category]=(n[a.category]||0)+1}});let total=0,w=0;Object.keys(n).forEach(k=>{let z=Number(c.weights[k]||0);total+=sums[k]/n[k]*z;w+=z});return w?{v:total/w,w}:null}
 function nav(id){document.querySelectorAll('.screen').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.screen===id));if(id==='grades')search()}
