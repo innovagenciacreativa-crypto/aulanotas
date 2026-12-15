@@ -56,6 +56,23 @@ function reconcileComputacion(){
     }
   });
 }
+function registerBimontlyComputacion(){
+  const records=[
+    {grade:'5.º Primaria',marks:{'Thiago':8,'Joshua':14,'Liam':8,'Elías':15,'Williams':12,'Caela':12}},
+    {grade:'6.º Primaria',marks:{'Mónica':10,'Kaori':7,'Josué':7,'Eyal':13,'Joaquín':14}}
+  ];
+  records.forEach(({grade,marks})=>{
+    const c=db.courses.find(x=>x.grade===grade&&x.subject==='Computación'&&x.period==='Bimestre IV'&&x.year===2026);
+    if(!c)return;
+    const exam=c.assessments.find(a=>a.date==='2026-12-15'&&a.category==='bimonthly');
+    if(!exam)return;
+    Object.entries(marks).forEach(([name,score])=>{
+      let st=c.students.find(x=>x.name.trim().toLocaleLowerCase('es')===name.toLocaleLowerCase('es'));
+      if(!st){st={id:uid(),name,grades:{}};c.students.push(st)}
+      st.grades[exam.id]=score;
+    });
+  });
+}
 function avg(c,s){let sums={},n={};c.assessments.forEach(a=>{let v=s.grades[a.id];if(v==='NP')v=c.npPolicy==='zero'?0:null;if(v==='I')v=c.iPolicy==='zero'?0:null;if(v!==''&&v!=null&&Number.isFinite(Number(v))){sums[a.category]=(sums[a.category]||0)+Number(v)/a.max*20;n[a.category]=(n[a.category]||0)+1}});let total=0,w=0;Object.keys(n).forEach(k=>{let z=Number(c.weights[k]||0);total+=sums[k]/n[k]*z;w+=z});return w?{v:total/w,w}:null}
 function nav(id){document.querySelectorAll('.screen').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.screen===id));if(id==='grades')search()}
 function dlg(id){$(id).showModal()}function close(id){$(id).close()}
@@ -87,5 +104,5 @@ $('renameProfile').onclick=()=>{let p=profiles.find(x=>x.id===active),n=prompt('
 $('setPin').onclick=()=>{let p=profiles.find(x=>x.id===active),v=prompt('PIN de 4 a 8 dígitos (vacío para quitar)');if(v!==null){if(v&&!/^\d{4,8}$/.test(v))return alert('PIN inválido');p.pin=v;persist()}};
 $('removePin').onclick=()=>{let p=profiles.find(x=>x.id===active);p.pin='';persist()};
 document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>{course=null;nav(b.dataset.screen)});
-db=profiles.find(p=>p.id===active)?.data||{courses:[]};if(!Array.isArray(db.courses))db.courses=[];seed();migrateComputacion();reconcileComputacion();persist();render();applyTheme();$('themeToggle').onclick=()=>{localStorage.setItem(THEME,document.documentElement.dataset.theme==='dark'?'light':'dark');applyTheme()};
+db=profiles.find(p=>p.id===active)?.data||{courses:[]};if(!Array.isArray(db.courses))db.courses=[];seed();migrateComputacion();reconcileComputacion();registerBimontlyComputacion();persist();render();applyTheme();$('themeToggle').onclick=()=>{localStorage.setItem(THEME,document.documentElement.dataset.theme==='dark'?'light':'dark');applyTheme()};
 })();
