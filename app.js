@@ -109,7 +109,8 @@ function reconcileHolidayDec8(){
     }
   });
 }
-function registerBimontlyComputacion(){\n  if(db._computacionExamMarksInitialized)return;
+function registerBimontlyComputacion(){
+  if(db._computacionExamMarksInitialized)return;
   const records=[
     {grade:'5.º Primaria',marks:{'Thiago':8,'Joshua':14,'Liam':8,'Elías':15,'Williams':12,'Caela':12}},
     {grade:'6.º Primaria',marks:{'Mónica':10,'Kaori':7,'Josué':7,'Eyal':13,'Joaquín':14}}
