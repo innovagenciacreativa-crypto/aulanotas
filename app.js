@@ -88,6 +88,21 @@ function reconcileComputacion(){
     }
   });
 }
+function reconcileHolidayDec8(){
+  const grades=['5.º Primaria','2.º Secundaria','3.º Secundaria'];
+  grades.forEach(grade=>{
+    const c=db.courses.find(x=>x.grade===grade&&x.subject==='Computación'&&x.period==='Bimestre IV'&&x.year===2026);
+    if(!c)return;
+    let holiday=c.assessments.find(x=>x.date==='2026-12-08');
+    if(!holiday){
+      holiday={id:uid(),date:'2026-12-08',title:'Feriado',type:'Feriado',category:'other',max:20};
+      c.assessments.push(holiday);
+    }else{
+      c.students.forEach(st=>{delete st.grades[holiday.id]});
+      holiday.title='Feriado';holiday.type='Feriado';holiday.category='other';holiday.max=20;
+    }
+  });
+}
 function registerBimontlyComputacion(){
   const records=[
     {grade:'5.º Primaria',marks:{'Thiago':8,'Joshua':14,'Liam':8,'Elías':15,'Williams':12,'Caela':12}},
@@ -136,5 +151,5 @@ $('renameProfile').onclick=()=>{let p=profiles.find(x=>x.id===active),n=prompt('
 $('setPin').onclick=()=>{let p=profiles.find(x=>x.id===active),v=prompt('PIN de 4 a 8 dígitos (vacío para quitar)');if(v!==null){if(v&&!/^\d{4,8}$/.test(v))return alert('PIN inválido');p.pin=v;persist()}};
 $('removePin').onclick=()=>{let p=profiles.find(x=>x.id===active);p.pin='';persist()};
 document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>{course=null;nav(b.dataset.screen)});
-db=profiles.find(p=>p.id===active)?.data||{courses:[]};if(!Array.isArray(db.courses))db.courses=[];seed();migrateComputacion();migrateSecondaryComputacion();reconcileComputacion();registerBimontlyComputacion();persist();render();applyTheme();$('themeToggle').onclick=()=>{localStorage.setItem(THEME,document.documentElement.dataset.theme==='dark'?'light':'dark');applyTheme()};
+db=profiles.find(p=>p.id===active)?.data||{courses:[]};if(!Array.isArray(db.courses))db.courses=[];seed();migrateComputacion();migrateSecondaryComputacion();reconcileComputacion();reconcileHolidayDec8();registerBimontlyComputacion();persist();render();applyTheme();$('themeToggle').onclick=()=>{localStorage.setItem(THEME,document.documentElement.dataset.theme==='dark'?'light':'dark');applyTheme()};
 })();
