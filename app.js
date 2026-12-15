@@ -53,8 +53,7 @@ function migrateSecondaryComputacion(){
     let c=db.courses.find(x=>x.grade===plan.grade&&x.subject==='Computación'&&x.period==='Bimestre IV'&&x.year===2026);
     if(!c){
       const source=db.courses.find(x=>x.grade===plan.grade&&x.subject==='Inglés');
-      if(!source)return;
-      c={id:uid(),grade:plan.grade,section:source.section||'',subject:'Computación',period:'Bimestre IV',year:2026,weights:weights('Computación'),npPolicy:'zero',iPolicy:'exclude',assessments:[],students:source.students.map(st=>({id:uid(),name:st.name,grades:{}}))};
+      c={id:uid(),grade:plan.grade,section:source?.section||'',subject:'Computación',period:'Bimestre IV',year:2026,weights:weights('Computación'),npPolicy:'zero',iPolicy:'exclude',assessments:[],students:source?source.students.map(st=>({id:uid(),name:st.name,grades:{}})):[]};
       db.courses.push(c);
     }
     days.forEach(([date,title,category])=>{
@@ -62,7 +61,11 @@ function migrateSecondaryComputacion(){
         c.assessments.push({id:uid(),date,title,type:category==='bimonthly'?'Examen bimestral':title,category,max:20});
       }
     });
-    c.assessments=c.assessments.filter(a=>a.date!=='2026-12-15');
+    c.assessments=c.assessments.filter(a=>{
+      if(a.date!=='2026-12-15')return true;
+      c.students.forEach(st=>{delete st.grades[a.id]});
+      return false;
+    });
   });
 }
 function reconcileComputacion(){
