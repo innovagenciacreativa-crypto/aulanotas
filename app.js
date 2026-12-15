@@ -109,7 +109,7 @@ function reconcileHolidayDec8(){
     }
   });
 }
-function registerBimontlyComputacion(){
+function registerBimontlyComputacion(){\n  if(db._computacionExamMarksInitialized)return;
   const records=[
     {grade:'5.º Primaria',marks:{'Thiago':8,'Joshua':14,'Liam':8,'Elías':15,'Williams':12,'Caela':12}},
     {grade:'6.º Primaria',marks:{'Mónica':10,'Kaori':7,'Josué':7,'Eyal':13,'Joaquín':14}}
@@ -155,7 +155,7 @@ $('studentForm').onsubmit=e=>{e.preventDefault();let name=e.target.elements.name
 $('evalForm').onsubmit=e=>{e.preventDefault();let f=e.target.elements,a={id:editEval||uid(),date:f.date.value,title:f.title.value,type:f.type.value,category:f.category.value,max:+f.max.value||20};if(editEval)Object.assign(course.assessments.find(x=>x.id===editEval),a);else course.assessments.push(a);close('evalDialog');persist();renderCourse()};
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>close(b.dataset.close));
 $('exportJson').onclick=()=>dl('AulaNotas_respaldo.json',JSON.stringify({app:'AulaNotas',version:2,data:db},null,2),'application/json');$('exportCsv').onclick=()=>{let rows=[['Curso','Estudiante','Evaluación','Fecha','Nota']];db.courses.forEach(c=>c.students.forEach(s=>c.assessments.forEach(a=>rows.push([c.grade+' '+c.subject,s.name,a.title,a.date,s.grades[a.id]??'']))));dl('AulaNotas_calificaciones.csv','\ufeff'+rows.map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(';')).join('\r\n'),'text/csv;charset=utf-8')};
-$('importJson').onchange=async e=>{try{const o=JSON.parse(await e.target.files[0].text()),candidate=o.data||o;if(!Array.isArray(candidate.courses)||candidate.courses.some(c=>!c||!Array.isArray(c.students)||!Array.isArray(c.assessments)))throw Error('Respaldo inválido o incompleto. No se modificaron tus datos.');if(!confirm('Importar este respaldo reemplazará todos los cursos y notas del perfil activo. ¿Deseas continuar?'))return;candidate._seeded=true;db=candidate;persist();nav('home');alert('Respaldo importado correctamente.')}catch(err){alert(err.message)}finally{e.target.value=''}};
+$('importJson').onchange=async e=>{try{const o=JSON.parse(await e.target.files[0].text()),candidate=o.data||o;if(!Array.isArray(candidate.courses)||candidate.courses.some(c=>!c||!Array.isArray(c.students)||!Array.isArray(c.assessments)||c.students.some(st=>!st||typeof st.name!=='string')))throw Error('Respaldo inválido o incompleto. No se modificaron tus datos.');candidate.courses.forEach(c=>{c.students.forEach(st=>{if(!st.grades||typeof st.grades!=='object'||Array.isArray(st.grades))st.grades={}});if(!c.weights||typeof c.weights!=='object')c.weights=weights(c.subject||'');if(!c.npPolicy)c.npPolicy='zero';if(!c.iPolicy)c.iPolicy='exclude'});if(!confirm('Importar este respaldo reemplazará todos los cursos y notas del perfil activo. ¿Deseas continuar?'))return;candidate._seeded=true;db=candidate;persist();nav('home');alert('Respaldo importado correctamente.')}catch(err){alert(err.message)}finally{e.target.value=''}};
 $('clearAll').onclick=()=>{if(confirm('¿Borrar todos los datos de este perfil?')){db={courses:[],_seeded:true};persist();nav('home')}};
 $('newProfile').onclick=()=>{let n=prompt('Nombre del docente');if(n){profiles.push({id:uid(),name:n,pin:'',data:{courses:[],_seeded:true}});active=profiles.at(-1).id;db={courses:[],_seeded:true};persist()}};
 $('profileSelect').onchange=e=>{let p=profiles.find(x=>x.id===e.target.value);if(p.pin){let v=prompt('PIN del perfil');if(v!==p.pin){alert('PIN incorrecto');render();return}}active=p.id;db=p.data;course=null;render();nav('home')};
