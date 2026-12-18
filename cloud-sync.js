@@ -4,7 +4,7 @@ const KEY='sb_publishable_iDt6JOoNixDFRnBO5FChig_CV7hCPFr';
 const $=id=>document.getElementById(id);
 let client=null,user=null,timer=null,busy=false,suppress=false;
 const status=(msg,kind='notice')=>{const el=$('cloudSyncStatus');if(el){el.className=kind;el.textContent=msg}};
-const buttons=()=>{if($('cloudSignIn'))$('cloudSignIn').hidden=!!user;if($('cloudSignUp'))$('cloudSignUp').hidden=!!user;if($('cloudSignOut'))$('cloudSignOut').hidden=!user;$('cloudEmail').disabled=!!user;$('cloudPassword').disabled=!!user};
+const buttons=()=>{if($('cloudSignIn'))$('cloudSignIn').hidden=!!user;if($('cloudSignUp'))$('cloudSignUp').hidden=!!user;if($('cloudResend'))$('cloudResend').hidden=!!user;if($('cloudSignOut'))$('cloudSignOut').hidden=!user;$('cloudEmail').disabled=!!user;$('cloudPassword').disabled=!!user};
 async function push(data){
  if(!client||!user||busy)return;
  busy=true;status('Sincronizando cambios…');
@@ -46,6 +46,14 @@ async function init(){
   const {data,error}=await client.auth.signUp({email,password,options:{emailRedirectTo:'https://innovagenciacreativa-crypto.github.io/aulanotas/'}});
   if(error){status('No se pudo crear la cuenta: '+error.message);return}
   if(data.session){await connectSession(data.session)}else{status('Cuenta creada. Revisa tu correo y confirma el registro; luego inicia sesión aquí.','success')}
+ };
+ $('cloudResend').onclick=async()=>{
+  const email=$('cloudEmail').value.trim();
+  if(!email){status('Escribe el correo con el que creaste tu cuenta.');return}
+  status('Enviando un nuevo enlace de confirmación…');
+  const {error}=await client.auth.resend({type:'signup',email,options:{emailRedirectTo:'https://innovagenciacreativa-crypto.github.io/aulanotas/'}});
+  if(error){status('No se pudo reenviar el enlace: '+error.message);return}
+  status('Enlace enviado. Revisa tu correo y abre el mensaje más reciente.','success');
  };
  $('cloudSignIn').onclick=async()=>{
   const email=$('cloudEmail').value.trim(),password=$('cloudPassword').value;
