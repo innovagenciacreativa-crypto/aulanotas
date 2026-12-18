@@ -1,18 +1,20 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
 <defs>
- <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#102b43"/><stop offset="1" stop-color="#28658b"/></linearGradient>
- <linearGradient id="paper" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffffff"/><stop offset="1" stop-color="#eaf2f7"/></linearGradient>
- <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="12" stdDeviation="12" flood-color="#071a29" flood-opacity=".28"/></filter>
+ <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#17334b"/><stop offset=".58" stop-color="#245d78"/><stop offset="1" stop-color="#287e83"/></linearGradient>
+ <linearGradient id="page" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#dcecf0"/></linearGradient>
+ <linearGradient id="mint" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#8ce0c1"/><stop offset="1" stop-color="#28a879"/></linearGradient>
+ <filter id="sh" x="-40%" y="-40%" width="180%" height="180%"><feDropShadow dx="0" dy="14" stdDeviation="13" flood-color="#071c2a" flood-opacity=".35"/></filter>
 </defs>
-<rect width="512" height="512" rx="116" fill="url(#bg)"/>
-<circle cx="414" cy="104" r="82" fill="#ffffff" opacity=".045"/>
-<circle cx="94" cy="410" r="116" fill="#ffffff" opacity=".035"/>
-<g filter="url(#shadow)">
- <path d="M157 91h150l70 70v239a27 27 0 0 1-27 27H157a27 27 0 0 1-27-27V118a27 27 0 0 1 27-27Z" fill="url(#paper)"/>
- <path d="M307 91v54a16 16 0 0 0 16 16h54" fill="#d5e5ef"/>
- <path d="M183 206h142M183 258h142M183 310h82" stroke="#28658b" stroke-width="18" stroke-linecap="round"/>
- <circle cx="340" cy="350" r="66" fill="#15966a" stroke="#eaf8f2" stroke-width="12"/>
- <path d="m309 350 21 22 43-49" fill="none" stroke="#fff" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/>
+<!-- generous clear margin keeps the Android launch mark visually balanced -->
+<rect x="42" y="42" width="428" height="428" rx="116" fill="url(#bg)"/>
+<circle cx="388" cy="126" r="70" fill="#fff" opacity=".055"/><circle cx="112" cy="392" r="90" fill="#fff" opacity=".035"/>
+<g filter="url(#sh)">
+ <path d="M125 166Q190 133 256 174Q322 133 387 166V347Q322 315 256 355Q190 315 125 347Z" fill="url(#page)"/>
+ <path d="M256 174V355" stroke="#b9d3dc" stroke-width="8" stroke-linecap="round"/>
+ <path d="M157 211Q202 194 229 211M157 250Q202 233 229 250M157 289Q198 274 229 289" fill="none" stroke="#2b6680" stroke-width="12" stroke-linecap="round"/>
+ <path d="M283 211Q328 194 355 211M283 250Q328 233 355 250" fill="none" stroke="#2b6680" stroke-width="12" stroke-linecap="round"/>
+ <circle cx="346" cy="316" r="58" fill="url(#mint)" stroke="#f5fffb" stroke-width="10"/>
+ <path d="m318 316 19 20 39-45" fill="none" stroke="#fff" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>
 </g>
-<path d="M183 151h63" stroke="#8bb4cc" stroke-width="10" stroke-linecap="round"/>
+<path d="M92 117h80" stroke="#9be0d0" stroke-width="9" stroke-linecap="round" opacity=".9"/>
 </svg>
