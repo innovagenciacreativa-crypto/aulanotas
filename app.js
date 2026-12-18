@@ -136,12 +136,16 @@ function fillCourseSelect(select,values,selected,placeholder,createLabel){select
 function toggleNewField(select,input){const fresh=select.value==='__new__';input.hidden=!fresh;input.required=fresh;if(fresh)input.focus();else input.value=''}
 function refreshCourseFormOptions(){
  const f=$('courseForm').elements,grade=$('courseGrade'),section=$('courseSection'),subject=$('courseSubject'),year=Number(f.year.value)||new Date().getFullYear();
+ const previousGrade=grade.value,previousSection=section.value,previousSubject=subject.value;
  const grades=uniqueSorted(db.courses.filter(c=>Number(c.year)===year).map(c=>canonicalGrade(c.grade)));
- fillCourseSelect(grade,grades,grade.dataset.current||f.newGrade.value,'Selecciona un grado','＋ Crear nuevo grado…');
+ fillCourseSelect(grade,grades,grade.dataset.current||'','Selecciona un grado','＋ Crear nuevo grado…');
+ if(previousGrade==='__new__'||grades.includes(previousGrade))grade.value=previousGrade;
  const g=grade.value==='__new__'?(f.newGrade.value||''):grade.value;
  const same=db.courses.filter(c=>Number(c.year)===year&&canonicalGrade(c.grade)===canonicalGrade(g));
  fillCourseSelect(section,same.map(c=>c.section||'').filter(Boolean),section.dataset.current||'','Sin sección','＋ Crear nueva sección…');
+ if(previousSection==='__new__'||uniqueSorted(same.map(c=>c.section||'').filter(Boolean)).includes(previousSection))section.value=previousSection;
  fillCourseSelect(subject,same.map(c=>c.subject),subject.dataset.current||'','Selecciona asignatura','＋ Crear nueva asignatura…');
+ if(previousSubject==='__new__'||uniqueSorted(same.map(c=>c.subject)).includes(previousSubject))subject.value=previousSubject;
  toggleNewField(grade,f.newGrade);toggleNewField(section,f.newSection);toggleNewField(subject,f.newSubject);
 }
 function setupCourseForm(existing){
