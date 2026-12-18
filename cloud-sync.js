@@ -43,7 +43,7 @@ async function init(){
   const email=$('cloudEmail').value.trim(),password=$('cloudPassword').value;
   if(!email||password.length<8){status('Escribe un correo válido y una contraseña de al menos 8 caracteres.');return}
   status('Creando tu cuenta…');
-  const {data,error}=await client.auth.signUp({email,password});
+  const {data,error}=await client.auth.signUp({email,password,options:{emailRedirectTo:'https://innovagenciacreativa-crypto.github.io/aulanotas/'}});
   if(error){status('No se pudo crear la cuenta: '+error.message);return}
   if(data.session){await connectSession(data.session)}else{status('Cuenta creada. Revisa tu correo y confirma el registro; luego inicia sesión aquí.','success')}
  };
