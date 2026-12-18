@@ -1,0 +1,62 @@
+(()=>{'use strict';
+const URL='https://jdpwmypxkyusacnkibdc.supabase.co';
+const KEY='sb_publishable_iDt6JOoNixDFRnBO5FChig_CV7hCPFr';
+const $=id=>document.getElementById(id);
+let client=null,user=null,timer=null,busy=false,suppress=false;
+const status=(msg,kind='notice')=>{const el=$('cloudSyncStatus');if(el){el.className=kind;el.textContent=msg}};
+const buttons=()=>{if($('cloudSignIn'))$('cloudSignIn').hidden=!!user;if($('cloudSignUp'))$('cloudSignUp').hidden=!!user;if($('cloudSignOut'))$('cloudSignOut').hidden=!user;$('cloudEmail').disabled=!!user;$('cloudPassword').disabled=!!user};
+async function push(data){
+ if(!client||!user||busy)return;
+ busy=true;status('Sincronizando cambios…');
+ try{
+  const {error}=await client.from('teacher_data').upsert({owner_id:user.id,payload:data,updated_at:new Date().toISOString(),revision:1},{onConflict:'owner_id'});
+  if(error)throw error;
+  status('Sincronizado. Tus datos están guardados en la nube.','success');
+ }catch(e){status('No se pudo sincronizar: '+(e.message||'Error de conexión')+'. Tus datos siguen guardados en este dispositivo.','notice')}
+ finally{busy=false}
+}
+function scheduleSave(data){if(suppress||!user)return;clearTimeout(timer);timer=setTimeout(()=>push(data),900)}
+async function connectSession(session){
+ user=session?.user||null;buttons();
+ if(!user){status('No has iniciado sesión. Los datos siguen guardándose localmente.');return}
+ status('Comprobando tus datos en la nube…');
+ try{
+  const {data,error}=await client.from('teacher_data').select('payload,updated_at').eq('owner_id',user.id).maybeSingle();
+  if(error)throw error;
+  if(data&&data.payload&&Array.isArray(data.payload.courses)){
+   suppress=true;
+   window.AulaNotasApp.setData(data.payload);
+   suppress=false;
+   status('Conectado. Se descargaron tus datos sincronizados.','success');
+  }else{
+   await push(window.AulaNotasApp.getData());
+  }
+ }catch(e){suppress=false;status('No se pudo cargar la nube: '+(e.message||'Error')+'. No se modificaron tus datos locales.','notice')}
+}
+async function init(){
+ if(!window.supabase||!window.supabase.createClient){status('No se pudo cargar el módulo de conexión. Revisa tu internet y recarga.');return}
+ client=window.supabase.createClient(URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+ const {data}=await client.auth.getSession();
+ await connectSession(data.session);
+ client.auth.onAuthStateChange((_event,session)=>{setTimeout(()=>connectSession(session),0)});
+ $('cloudSignUp').onclick=async()=>{
+  const email=$('cloudEmail').value.trim(),password=$('cloudPassword').value;
+  if(!email||password.length<8){status('Escribe un correo válido y una contraseña de al menos 8 caracteres.');return}
+  status('Creando tu cuenta…');
+  const {data,error}=await client.auth.signUp({email,password});
+  if(error){status('No se pudo crear la cuenta: '+error.message);return}
+  if(data.session){await connectSession(data.session)}else{status('Cuenta creada. Revisa tu correo y confirma el registro; luego inicia sesión aquí.','success')}
+ };
+ $('cloudSignIn').onclick=async()=>{
+  const email=$('cloudEmail').value.trim(),password=$('cloudPassword').value;
+  if(!email||!password){status('Completa correo y contraseña.');return}
+  status('Iniciando sesión…');
+  const {data,error}=await client.auth.signInWithPassword({email,password});
+  if(error){status('No se pudo iniciar sesión: '+error.message);return}
+  await connectSession(data.session);
+ };
+ $('cloudSignOut').onclick=async()=>{const {error}=await client.auth.signOut();if(error)status('No se pudo cerrar sesión: '+error.message);else{user=null;buttons();status('Sesión cerrada. Los datos locales permanecen en este dispositivo.')}};
+}
+window.AulaNotasCloud={scheduleSave};
+init();
+})();
