@@ -155,6 +155,39 @@ function reportScope(){return {grade:$('reportGrade').value,year:+$('reportYear'
 function refreshStudentOptions(){const sel=$('reportStudent');if(!sel)return;const names=[...new Set(reportScope().courses.flatMap(c=>c.students.map(s=>s.name.trim())))].sort((a,b)=>a.localeCompare(b,'es'));const prev=sel.value;sel.innerHTML='<option value="">Selecciona un alumno</option>'+names.map(n=>'<option value="'+esc(n)+'">'+esc(n)+'</option>').join('');if(names.includes(prev))sel.value=prev}
 function canonicalGrade(value){return String(value??'').normalize('NFKC').replace(/\s+/g,' ').trim().replace(/(\d+)\s*[.]?\s*[°º]/g,'$1.º')}
 function normalizeCourseMetadata(){let changed=false;db.courses.forEach(c=>{const grade=canonicalGrade(c.grade);const year=Number(c.year);if(c.grade!==grade){c.grade=grade;changed=true}if(Number.isFinite(year)&&c.year!==year){c.year=year;changed=true}});return changed}
+function deduplicateDuplicateCourses(){
+  const keyOf=c=>[canonicalGrade(c.grade),Number(c.year),String(c.period||'').trim().toLocaleLowerCase('es'),String(c.subject||'').trim().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLocaleLowerCase('es'),String(c.section||'').trim().toLocaleLowerCase('es')].join('|');
+  const groups=new Map();
+  db.courses.forEach(c=>{const k=keyOf(c);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(c)});
+  let removed=0;
+  groups.forEach(list=>{
+    if(list.length<2)return;
+    list.sort((a,b)=>(b.students?.length||0)-(a.students?.length||0)||(b.assessments?.length||0)-(a.assessments?.length||0));
+    const main=list[0];main.students=Array.isArray(main.students)?main.students:[];main.assessments=Array.isArray(main.assessments)?main.assessments:[];
+    const assessmentKey=a=>[a.date||'',String(a.title||'').trim().toLocaleLowerCase('es'),String(a.category||'').trim().toLowerCase(),String(a.type||'').trim().toLocaleLowerCase('es'),Number(a.max)||20].join('|');
+    const assessments=new Map(main.assessments.map(a=>[assessmentKey(a),a]));
+    list.slice(1).forEach(other=>{
+      const idMap=new Map();
+      (other.assessments||[]).forEach(a=>{
+        const k=assessmentKey(a);let target=assessments.get(k);
+        if(!target){target={...a,id:a.id||uid()};main.assessments.push(target);assessments.set(k,target)}
+        idMap.set(a.id,target.id);
+      });
+      (other.students||[]).forEach(st=>{
+        let target=main.students.find(x=>normStudent(x.name)===normStudent(st.name));
+        if(!target){target={...st,id:uid(),grades:{}};main.students.push(target)}
+        if(!target.grades||typeof target.grades!=='object')target.grades={};
+        Object.entries(st.grades||{}).forEach(([oldId,value])=>{
+          const newId=idMap.get(oldId)||oldId;
+          if(value!==''&&value!==null&&value!==undefined&&(target.grades[newId]===''||target.grades[newId]===null||target.grades[newId]===undefined))target.grades[newId]=value;
+        });
+      });
+      removed++;
+    });
+  });
+  if(removed)db.courses=db.courses.filter(c=>!groups.get(keyOf(c))||groups.get(keyOf(c))[0]===c);
+  return removed;
+}
 function normStudent(n){return String(n||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLocaleLowerCase('es').replace(/\s+/g,' ')}
 function reportScore(v){return v===''||v==null?'—':v==='NP'||v==='I'?v:String(v)+' '+literalGrade(v)}
 function reportAverage(c,name){const st=c.students.find(x=>normStudent(x.name)===normStudent(name));return st?avg(c,st):null}
@@ -176,5 +209,5 @@ $('renameProfile').onclick=()=>{let p=profiles.find(x=>x.id===active),n=prompt('
 $('setPin').onclick=()=>{let p=profiles.find(x=>x.id===active),v=prompt('PIN de 4 a 8 dígitos (vacío para quitar)');if(v!==null){if(v&&!/^\d{4,8}$/.test(v))return alert('PIN inválido');p.pin=v;persist()}};
 $('removePin').onclick=()=>{let p=profiles.find(x=>x.id===active);p.pin='';persist()};
 document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>{course=null;nav(b.dataset.screen)});
-let activeProfile=profiles.find(p=>p.id===active);if(!activeProfile){activeProfile=profiles[0];active=activeProfile.id}db=activeProfile?.data||{courses:[]};if(!Array.isArray(db.courses))db.courses=[];seed();migrateComputacion();migrateSecondaryComputacion();reconcileComputacion();reconcileHolidayDec8();registerBimontlyComputacion();normalizeCourseMetadata();persist();render();applyTheme();$('themeToggle').onclick=()=>{localStorage.setItem(THEME,document.documentElement.dataset.theme==='dark'?'light':'dark');applyTheme()};
+let activeProfile=profiles.find(p=>p.id===active);if(!activeProfile){activeProfile=profiles[0];active=activeProfile.id}db=activeProfile?.data||{courses:[]};if(!Array.isArray(db.courses))db.courses=[];normalizeCourseMetadata();seed();migrateComputacion();migrateSecondaryComputacion();reconcileComputacion();reconcileHolidayDec8();registerBimontlyComputacion();normalizeCourseMetadata();deduplicateDuplicateCourses();persist();render();applyTheme();$('themeToggle').onclick=()=>{localStorage.setItem(THEME,document.documentElement.dataset.theme==='dark'?'light':'dark');applyTheme()};
 })();
