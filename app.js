@@ -250,5 +250,5 @@ $('setPin').onclick=()=>{let p=profiles.find(x=>x.id===active),v=prompt('PIN de 
 $('removePin').onclick=()=>{let p=profiles.find(x=>x.id===active);p.pin='';persist()};
 document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>{course=null;nav(b.dataset.screen)});
 let activeProfile=profiles.find(p=>p.id===active);if(!activeProfile){activeProfile=profiles[0];active=activeProfile.id}db=activeProfile?.data||{courses:[]};if(!Array.isArray(db.courses))db.courses=[];normalizeCourseMetadata();seed();migrateComputacion();migrateSecondaryComputacion();reconcileComputacion();reconcileHolidayDec8();registerBimontlyComputacion();normalizeCourseMetadata();deduplicateDuplicateCourses();persist();render();applyTheme();$('themeToggle').onclick=()=>{localStorage.setItem(THEME,document.documentElement.dataset.theme==='dark'?'light':'dark');applyTheme()};
-window.AulaNotasApp={getData:()=>db,setData:data=>{db=data;let p=profiles.find(x=>x.id===active);if(p)p.data=db;localStorage.setItem(KEY,JSON.stringify(profiles));render()},getActiveProfile:()=>active};
+window.AulaNotasApp={getData:()=>db,setData:data=>{db=data;normalizeCourseMetadata();deduplicateDuplicateCourses();let p=profiles.find(x=>x.id===active);if(p)p.data=db;localStorage.setItem(KEY,JSON.stringify(profiles));render()},getActiveProfile:()=>active};
 })();
