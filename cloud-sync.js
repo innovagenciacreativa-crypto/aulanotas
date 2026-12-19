@@ -27,7 +27,8 @@ async function connectSession(session){
    suppress=true;
    window.AulaNotasApp.setData(data.payload);
    suppress=false;
-   status('Conectado. Se descargaron tus datos sincronizados.','success');
+   await push(window.AulaNotasApp.getData());
+   status('Conectado. Se descargaron y organizaron tus datos sincronizados.','success');
   }else{
    await push(window.AulaNotasApp.getData());
   }
