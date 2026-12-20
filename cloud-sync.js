@@ -35,7 +35,7 @@ async function connectSession(session){
    const cloudHasData=data.payload.courses.length>0;
    if(localHasData&&cloudHasData){
     status('Hay datos locales y en la nube. Se conservaron los del dispositivo para evitar sobrescribir calificaciones. Descarga un respaldo antes de elegir cómo conciliarlos.','notice');
-    await push(local);
+    // No sobrescribir automáticamente ninguno de los dos conjuntos mientras exista conflicto.
    }else if(!localHasData&&cloudHasData){
     suppress=true;window.AulaNotasApp.setData(data.payload);suppress=false;
     status('Se recuperaron los datos guardados en la nube.','success');
