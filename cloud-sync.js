@@ -5,17 +5,23 @@ const $=id=>document.getElementById(id);
 let client=null,user=null,timer=null,busy=false,suppress=false;
 const status=(msg,kind='notice')=>{const el=$('cloudSyncStatus');if(el){el.className=kind;el.textContent=msg}};
 const buttons=()=>{if($('cloudSignIn'))$('cloudSignIn').hidden=!!user;if($('cloudSignUp'))$('cloudSignUp').hidden=!!user;if($('cloudResend'))$('cloudResend').hidden=!!user;if($('cloudSignOut'))$('cloudSignOut').hidden=!user;$('cloudEmail').disabled=!!user;$('cloudPassword').disabled=!!user};
+let queuedPayload=null;
 async function push(data){
- if(!client||!user||busy)return;
+ if(!client||!user)return;
+ queuedPayload=JSON.parse(JSON.stringify(data));
+ if(busy)return;
  busy=true;status('Sincronizando cambios…');
  try{
-  const {error}=await client.from('teacher_data').upsert({owner_id:user.id,payload:data,updated_at:new Date().toISOString(),revision:1},{onConflict:'owner_id'});
-  if(error)throw error;
+  while(queuedPayload){
+   const payload=queuedPayload;queuedPayload=null;
+   const {error}=await client.from('teacher_data').upsert({owner_id:user.id,payload,updated_at:new Date().toISOString(),revision:2},{onConflict:'owner_id'});
+   if(error)throw error;
+  }
   status('Sincronizado. Tus datos están guardados en la nube.','success');
  }catch(e){status('No se pudo sincronizar: '+(e.message||'Error de conexión')+'. Tus datos siguen guardados en este dispositivo.','notice')}
- finally{busy=false}
+ finally{busy=false;if(queuedPayload){const latest=queuedPayload;queuedPayload=null;push(latest)}}
 }
-function scheduleSave(data){if(suppress||!user)return;clearTimeout(timer);timer=setTimeout(()=>push(data),900)}
+function scheduleSave(data){if(suppress||!user)return;clearTimeout(timer);const snapshot=JSON.parse(JSON.stringify(data));timer=setTimeout(()=>push(snapshot),900)}
 async function connectSession(session){
  user=session?.user||null;buttons();
  if(!user){status('No has iniciado sesión. Los datos siguen guardándose localmente.');return}
@@ -24,11 +30,18 @@ async function connectSession(session){
   const {data,error}=await client.from('teacher_data').select('payload,updated_at').eq('owner_id',user.id).maybeSingle();
   if(error)throw error;
   if(data&&data.payload&&Array.isArray(data.payload.courses)){
-   suppress=true;
-   window.AulaNotasApp.setData(data.payload);
-   suppress=false;
-   await push(window.AulaNotasApp.getData());
-   status('Conectado. Se descargaron y organizaron tus datos sincronizados.','success');
+   const local=window.AulaNotasApp.getData();
+   const localHasData=Array.isArray(local?.courses)&&local.courses.length>0;
+   const cloudHasData=data.payload.courses.length>0;
+   if(localHasData&&cloudHasData){
+    status('Hay datos locales y en la nube. Se conservaron los del dispositivo para evitar sobrescribir calificaciones. Descarga un respaldo antes de elegir cómo conciliarlos.','notice');
+    await push(local);
+   }else if(!localHasData&&cloudHasData){
+    suppress=true;window.AulaNotasApp.setData(data.payload);suppress=false;
+    status('Se recuperaron los datos guardados en la nube.','success');
+   }else{
+    await push(local);
+   }
   }else{
    await push(window.AulaNotasApp.getData());
   }
