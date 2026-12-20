@@ -1,7 +1,7 @@
 (()=>{'use strict';
 const $=id=>document.getElementById(id),KEY='aulanotas_profiles_v2',ACTIVE='aulanotas_active_profile_v2';
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
-let profiles=JSON.parse(localStorage.getItem(KEY)||'null')||[{id:uid(),name:'Mi perfil docente',pin:'',data:{courses:[]}}],active=localStorage.getItem(ACTIVE)||profiles[0].id,db,course=null,editStudent=null,editEval=null,editCourse=null,duplicateCourse=null,duplicateMode='full';
+let profiles=JSON.parse(localStorage.getItem(KEY)||'null')||[{id:uid(),name:'Mi perfil docente',pin:'',data:{courses:[]}}],active=localStorage.getItem(ACTIVE)||profiles[0].id,db,course=null,editStudent=null,editEval=null,editCourse=null,duplicateCourse=null,duplicateMode='full',pendingDuplicate=null;
 const cats={class:'Actividades de aula',monthly:'Examen mensual',bimonthly:'Examen bimestral',notebook:'Cuaderno',behavior:'Comportamiento',project:'Trabajos y proyectos',practice:'Práctica',responsibility:'Hábitos y responsabilidad',other:'Otros'};
 const weights=s=>s.toLowerCase().includes('arte')?{project:65,practice:20,notebook:10,behavior:5}:s.toLowerCase().includes('educación física')?{practice:60,class:25,responsibility:10,behavior:5}:{class:50,monthly:15,bimonthly:25,notebook:5,behavior:5};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -254,8 +254,12 @@ $('courseForm').onsubmit=e=>{e.preventDefault();let f=e.target.elements,grade=ca
  copy.assessments=(copy.assessments||[]).map(a=>{const oldId=a.id,newId=uid();idMap.set(oldId,newId);return {...a,id:newId}});
  copy.students=(copy.students||[]).map(st=>{const grades={};if(duplicateMode==='full')Object.entries(st.grades||{}).forEach(([oldId,value])=>{const newId=idMap.get(oldId);if(newId)grades[newId]=value});return {...st,id:uid(),grades}});
  if(duplicateMode==='structure')copy.students.forEach(st=>st.grades={});
- db.courses.push(copy);duplicateCourse=null;duplicateMode='full';
+ pendingDuplicate=copy;
+ $('duplicateAssessmentFields').innerHTML=copy.assessments.map((a,i)=>'<div class="field"><label>Actividad '+(i+1)+' · '+esc(a.date||'')+'</label><input name="title'+i+'" value="'+esc(a.title||'')+'" required></div>').join('')||'<p>Este curso no tiene actividades configuradas.</p>';
+ $('duplicateCourseSummary').textContent=grade+' · '+subject+' · '+f.period.value+' · '+year;
+ duplicateCourse=null;close('courseDialog');dlg('duplicateAssessmentsDialog');return;
  }else if(editCourse){let c=db.courses.find(x=>x.id===editCourse);Object.assign(c,{grade,section,subject,period:f.period.value,year});editCourse=null}else db.courses.push({id:uid(),grade,section,subject,period:f.period.value,year,students:[],assessments:[],weights:weights(subject),npPolicy:'zero',iPolicy:'exclude'});close('courseDialog');persist();nav('courses')};
+$('duplicateAssessmentsForm').onsubmit=e=>{e.preventDefault();if(!pendingDuplicate)return;pendingDuplicate.assessments.forEach((a,i)=>{const field=e.target.elements['title'+i];if(field)a.title=field.value.trim()});db.courses.push(pendingDuplicate);pendingDuplicate=null;duplicateMode='full';close('duplicateAssessmentsDialog');persist();nav('courses')};
 $('studentForm').onsubmit=e=>{e.preventDefault();let name=e.target.elements.name.value.trim();if(course.students.some(s=>s.id!==editStudent&&normStudent(s.name)===normStudent(name))){alert('Ya existe un alumno con ese nombre en este curso.');return}if(editStudent){course.students.find(s=>s.id===editStudent).name=name}else course.students.push({id:uid(),name,grades:{}});close('studentDialog');persist();renderCourse()};
 $('evalForm').onsubmit=e=>{e.preventDefault();let f=e.target.elements,a={id:editEval||uid(),date:f.date.value,title:f.title.value,type:f.type.value,category:f.category.value,max:+f.max.value||20};if(editEval)Object.assign(course.assessments.find(x=>x.id===editEval),a);else course.assessments.push(a);close('evalDialog');persist();renderCourse()};
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>close(b.dataset.close));
