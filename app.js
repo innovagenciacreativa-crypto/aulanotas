@@ -287,19 +287,25 @@ async function exportIndividualPdf(share){
  if(!window.html2pdf){alert('No se pudo cargar el generador PDF. Comprueba tu conexión.');return}
  const title=el.querySelector('.ir-header p')?.textContent||'AulaNotas';
  const filename='AulaNotas_Desempeno_'+title.replace(/[^a-z0-9]+/gi,'_')+'.pdf';
- const options={margin:[9,10,10,10],image:{type:'jpeg',quality:0.97},html2canvas:{scale:2,useCORS:true,backgroundColor:'#ffffff',scrollY:0,windowWidth:el.scrollWidth,windowHeight:el.scrollHeight},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},pagebreak:{mode:['css','legacy'],avoid:['.ir-subject']}};
  try{
+  /* El clon debe estar montado antes de medirlo: medirlo desconectado devuelve 0x0 y produce un PDF vacío. */
+  el.style.cssText+=';position:fixed!important;left:0!important;top:0!important;width:190mm!important;min-height:20mm!important;opacity:.01!important;z-index:-1!important;display:block!important;visibility:visible!important;overflow:visible!important';
   document.body.appendChild(el);
   if(document.fonts?.ready)await document.fonts.ready;
   await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
-  const blob=await window.html2pdf().set(options).from(el).outputPdf('blob');
+  const width=Math.max(el.scrollWidth,Math.ceil(el.getBoundingClientRect().width),700);
+  const height=Math.max(el.scrollHeight,Math.ceil(el.getBoundingClientRect().height),500);
+  if(!width||!height)throw new Error('El informe no tiene dimensiones válidas para exportar.');
+  const options={margin:[9,10,10,10],image:{type:'jpeg',quality:0.97},html2canvas:{scale:2,useCORS:true,backgroundColor:'#ffffff',scrollX:0,scrollY:0,windowWidth:width,windowHeight:height,width:width,height:height},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},pagebreak:{mode:['css','legacy'],avoid:['.ir-subject']}};
+  const pdf=await window.html2pdf().set(options).from(el).toPdf().get('pdf');
+  const blob=pdf.output('blob');
   el.remove();
   if(!(blob instanceof Blob)||blob.size<8000)throw new Error('El PDF generado no contiene suficiente información ('+(blob?.size||0)+' bytes).');
   const file=new File([blob],filename,{type:'application/pdf'});
   if(share&&navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
    await navigator.share({files:[file],title:'Informe de desempeño de '+title,text:'Informe individual generado con AulaNotas.'});return;
   }
-  const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=filename;a.style.display='none';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),120000);
+  const url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download=filename;link.style.display='none';document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),120000);
   if(share)alert('Este navegador no permite compartir archivos directamente. El PDF completo se descargó; ahora puedes adjuntarlo desde Descargas.');
  }catch(err){
   el.remove();
