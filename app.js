@@ -275,25 +275,37 @@ function buildIndividualReport(name,grade,year,period,courses){
 function individualPdfElement(){
  const source=$('crossReport')?.querySelector('#crossStudentReport');if(!source)return null;
  const wrap=document.createElement('div');wrap.className='ir-pdf-wrap';
- wrap.innerHTML='<style>*{box-sizing:border-box}.ir-pdf-wrap{width:190mm;background:#fff;color:#18232c;font:11px Arial,sans-serif;padding:0}.ir-report{width:100%}.ir-header{border-bottom:2px solid #245875;padding-bottom:8px;margin-bottom:10px}.ir-brand{font-size:18px;font-weight:800;color:#245875}.ir-brand span{font-size:9px;letter-spacing:1px;color:#536575;margin-left:8px}.ir-header h2{font-size:17px;margin:8px 0 3px}.ir-header p{font-size:10px;color:#536575;margin:0}.ir-overview{display:flex;gap:12px;align-items:stretch;background:#f1f5f7;border:1px solid #d6e0e6;border-radius:6px;padding:9px;margin-bottom:12px}.ir-overview>div:first-child{width:34%;border-right:1px solid #cbd5dc;padding-right:10px}.ir-overview small,.ir-average small{display:block;font-size:8px;color:#5b6872}.ir-overview>div:first-child strong{font-size:23px;color:#245875}.ir-summary{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:4px 12px}.ir-summary-item{display:flex;justify-content:space-between;gap:5px;font-size:9px}.ir-subject{margin:0 0 10px;break-inside:avoid;page-break-inside:avoid}.ir-subject-head{display:flex;align-items:center;justify-content:space-between;background:#eaf0f4;padding:5px 8px;border-left:3px solid #245875}.ir-subject-head h3{font-size:12px;margin:0}.ir-average{text-align:right}.ir-average strong{font-size:12px;color:#245875}.ir-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:9.5px}.ir-table th{background:#f7f8f9;color:#52616b;font-size:8px;text-transform:uppercase;text-align:left}.ir-table th,.ir-table td{border-bottom:1px solid #dce2e6;padding:4px 7px;vertical-align:middle}.ir-table th:first-child,.ir-date{width:17%}.ir-table th:last-child,.ir-score{width:19%;text-align:center}.ir-table td:nth-child(2){width:64%}.ir-table td small{display:block;color:#66737c;font-size:8px;margin-top:1px}.ir-score{font-size:10px;font-weight:700}.ir-score.is-low{color:#b42318}.ir-score.is-np{color:#a15c00}.ir-score.is-i{color:#526a83}.ir-footer{border-top:1px solid #ccd5db;margin-top:8px;padding-top:6px;font-size:8px;color:#5d6871}.ir-subject{page-break-inside:avoid;break-inside:avoid}</style>';
- const report=source.cloneNode(true);report.querySelectorAll('.no-print,button').forEach(x=>x.remove());wrap.appendChild(report);return wrap;
+ wrap.style.cssText='position:fixed;left:0;top:0;width:190mm;min-height:20mm;padding:0;margin:0;background:#fff;color:#18232c;font:11px Arial,sans-serif;z-index:2147483647;display:block;visibility:visible;opacity:1;pointer-events:none';
+ const style=document.createElement('style');
+ style.textContent='*{box-sizing:border-box}.ir-report{width:100%;background:#fff;color:#18232c;border:0;border-radius:0;padding:0;margin:0}.ir-header{border-bottom:2px solid #245875;padding-bottom:8px;margin-bottom:10px}.ir-brand{font-size:18px;font-weight:800;color:#245875}.ir-brand span{font-size:9px;letter-spacing:1px;color:#536575;margin-left:8px}.ir-header h2{font-size:17px;margin:8px 0 3px}.ir-header p{font-size:10px;color:#536575;margin:0}.ir-overview{display:flex;gap:12px;align-items:stretch;background:#f1f5f7;border:1px solid #d6e0e6;border-radius:6px;padding:9px;margin-bottom:12px}.ir-overview>div:first-child{width:34%;border-right:1px solid #cbd5dc;padding-right:10px}.ir-overview small,.ir-average small{display:block;font-size:8px;color:#5b6872}.ir-overview>div:first-child strong{font-size:23px;color:#245875}.ir-summary{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:4px 12px}.ir-summary-item{display:flex;justify-content:space-between;gap:5px;font-size:9px}.ir-subject{margin:0 0 10px;break-inside:avoid;page-break-inside:avoid}.ir-subject-head{display:flex;align-items:center;justify-content:space-between;background:#eaf0f4;padding:5px 8px;border-left:3px solid #245875}.ir-subject-head h3{font-size:12px;margin:0}.ir-average{text-align:right}.ir-average strong{font-size:12px;color:#245875}.ir-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:9.5px}.ir-table th{background:#f7f8f9;color:#52616b;font-size:8px;text-transform:uppercase;text-align:left}.ir-table th,.ir-table td{border-bottom:1px solid #dce2e6;padding:4px 7px;vertical-align:middle}.ir-table th:first-child,.ir-date{width:17%}.ir-table th:last-child,.ir-score{width:19%;text-align:center}.ir-table td:nth-child(2){width:64%}.ir-table td small{display:block;color:#66737c;font-size:8px;margin-top:1px}.ir-score{font-size:10px;font-weight:700}.ir-score.is-low{color:#b42318}.ir-score.is-np{color:#a15c00}.ir-score.is-i{color:#526a83}.ir-footer{border-top:1px solid #ccd5db;margin-top:8px;padding-top:6px;font-size:8px;color:#5d6871}.ir-subject{page-break-inside:avoid;break-inside:avoid}';
+ wrap.appendChild(style);
+ const report=source.cloneNode(true);report.querySelectorAll('.no-print,button').forEach(x=>x.remove());wrap.appendChild(report);
+ return wrap;
 }
 async function exportIndividualPdf(share){
  const el=individualPdfElement();if(!el){alert('Primero genera el informe individual.');return}
  if(!window.html2pdf){alert('No se pudo cargar el generador PDF. Comprueba tu conexión.');return}
  const title=el.querySelector('.ir-header p')?.textContent||'AulaNotas';
  const filename='AulaNotas_Desempeno_'+title.replace(/[^a-z0-9]+/gi,'_')+'.pdf';
- const options={margin:[9,10,10,10],image:{type:'jpeg',quality:0.97},html2canvas:{scale:2,useCORS:true,backgroundColor:'#ffffff',scrollY:0},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},pagebreak:{mode:['css','legacy'],avoid:['.ir-subject']}};
+ const options={margin:[9,10,10,10],image:{type:'jpeg',quality:0.97},html2canvas:{scale:2,useCORS:true,backgroundColor:'#ffffff',scrollY:0,windowWidth:el.scrollWidth,windowHeight:el.scrollHeight},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},pagebreak:{mode:['css','legacy'],avoid:['.ir-subject']}};
  try{
-  const worker=window.html2pdf().set({...options,filename});
-  if(share){
-   const blob=await worker.from(el).outputPdf('blob');
-   const file=new File([blob],filename,{type:'application/pdf'});
-   if(navigator.canShare&&navigator.canShare({files:[file]})&&navigator.share){await navigator.share({files:[file],title:'Informe de desempeño de '+title,text:'Informe individual generado con AulaNotas.'});return}
-   const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
-   alert('Este navegador no permite compartir el PDF directamente. Se descargó el archivo para adjuntarlo desde Descargas.');
-  }else{await worker.from(el).save()}
- }catch(err){if(err?.name==='AbortError')return;console.error(err);alert('No se pudo generar o compartir el PDF. Inténtalo nuevamente con conexión estable.')}
+  document.body.appendChild(el);
+  if(document.fonts?.ready)await document.fonts.ready;
+  await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+  const blob=await window.html2pdf().set(options).from(el).outputPdf('blob');
+  el.remove();
+  if(!(blob instanceof Blob)||blob.size<8000)throw new Error('El PDF generado no contiene suficiente información ('+(blob?.size||0)+' bytes).');
+  const file=new File([blob],filename,{type:'application/pdf'});
+  if(share&&navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
+   await navigator.share({files:[file],title:'Informe de desempeño de '+title,text:'Informe individual generado con AulaNotas.'});return;
+  }
+  const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=filename;a.style.display='none';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),120000);
+  if(share)alert('Este navegador no permite compartir archivos directamente. El PDF completo se descargó; ahora puedes adjuntarlo desde Descargas.');
+ }catch(err){
+  el.remove();
+  if(err?.name==='AbortError')return;
+  console.error(err);alert('No se pudo generar el PDF correctamente. '+(err?.message||'Inténtalo nuevamente.'));
+ }
 }
 function renderAllCourseStudentReport(){
  const {grade,year,period,courses}=reportScope(),host=$('crossReport'),name=$('reportStudent')?.value;
