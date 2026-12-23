@@ -88,6 +88,24 @@ body{font-size:16px;line-height:1.5}.brand{font-size:25px}.sub{font-size:14px}.s
  #crossStudentReport .ir-table td small{font-size:9px}
 }
 @media(max-width:650px){.ir-report{padding:11px}.ir-summary{grid-template-columns:1fr}.ir-overview>div:first-child{width:38%}.ir-table{font-size:11px}.ir-table th,.ir-table td{padding:6px 5px}.ir-table th:first-child,.ir-date{width:20%}.ir-table th:last-child,.ir-score{width:22%}}
+
+/* Mobile report layout hardening: three columns stay inside the viewport */
+#crossReport{width:100%;max-width:100%;min-width:0;overflow-x:clip;box-sizing:border-box}
+#crossReport #crossStudentReport{width:100%;max-width:100%;min-width:0;box-sizing:border-box;overflow:hidden}
+#crossReport #crossStudentReport .ir-subject{width:100%;max-width:100%;min-width:0}
+#crossReport #crossStudentReport .ir-table{display:table;width:100%;max-width:100%;min-width:0!important;table-layout:fixed;border-collapse:collapse}
+#crossReport #crossStudentReport .ir-table th,#crossReport #crossStudentReport .ir-table td{min-width:0;box-sizing:border-box;white-space:normal;overflow-wrap:anywhere}
+@media(max-width:650px){
+ #crossReport{overflow-x:clip}
+ #crossReport #crossStudentReport .ir-table{display:block;width:100%;min-width:0!important;table-layout:fixed}
+ #crossReport #crossStudentReport .ir-table thead,#crossReport #crossStudentReport .ir-table tbody{display:block;width:100%;min-width:0}
+ #crossReport #crossStudentReport .ir-table tr{display:grid;grid-template-columns:minmax(48px,20%) minmax(0,1fr) minmax(48px,20%);width:100%;min-width:0}
+ #crossReport #crossStudentReport .ir-table th,#crossReport #crossStudentReport .ir-table td{display:block;width:auto!important;min-width:0;padding:7px 5px;overflow-wrap:anywhere}
+ #crossReport #crossStudentReport .ir-table th:last-child,#crossReport #crossStudentReport .ir-table td:last-child{text-align:center}
+ #crossReport #crossStudentReport .ir-table td:nth-child(2){min-width:0}
+ #crossReport #crossStudentReport .ir-overview{max-width:100%;min-width:0}
+ #crossReport #crossStudentReport .ir-summary{min-width:0}
+}
 </style></head>
 <body><div class="app">
 <header class="top"><div class="toprow"><div><div class="brandline"><img class="brandmark" src="icon.svg" alt=""><div><div class="brand">AulaNotas</div><div class="sub">Tu gestión académica, en orden</div></div></div></div><span id="profileBadge" class="profile-chip">Perfil docente</span></div></header>
