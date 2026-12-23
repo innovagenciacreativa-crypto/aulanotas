@@ -64,6 +64,29 @@ body{font-size:16px;line-height:1.5}.brand{font-size:25px}.sub{font-size:14px}.s
 .assessment-actions{display:flex;align-items:center;gap:6px;margin-top:7px;flex-wrap:nowrap}.eval-edit-btn{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;min-width:30px;padding:0;border:1px solid #83a9c2;border-radius:50%;background:#244b63;color:#fff;font-size:19px;font-weight:800;line-height:1}.eval-edit-btn:active{background:#17384c}.assessment-actions .icon-delete{width:30px;height:30px;min-width:30px;font-size:20px;border-width:1px}.assessment-info{overflow:visible}
 
 .ir-report{background:#fff;color:#18232c;border:1px solid #d6e0e6;border-radius:12px;padding:16px;max-width:900px;margin:0 auto}.ir-header{border-bottom:2px solid #245875;padding-bottom:10px;margin-bottom:12px}.ir-brand{font-size:20px;font-weight:800;color:#245875}.ir-brand span{font-size:10px;letter-spacing:1px;color:#65727c;margin-left:8px}.ir-header h2{font-size:20px;margin:8px 0 3px}.ir-header p{font-size:13px;color:#65727c;margin:0}.ir-overview{display:flex;gap:14px;align-items:stretch;background:#f1f5f7;border:1px solid #d6e0e6;border-radius:8px;padding:12px;margin-bottom:14px}.ir-overview>div:first-child{width:34%;border-right:1px solid #cbd5dc;padding-right:12px}.ir-overview small,.ir-average small{display:block;font-size:10px;color:#5b6872}.ir-overview>div:first-child strong{font-size:28px;color:#245875}.ir-summary{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:6px 12px}.ir-summary-item{display:flex;justify-content:space-between;gap:8px;font-size:12px}.ir-subject{margin:0 0 14px;break-inside:avoid;page-break-inside:avoid}.ir-subject-head{display:flex;align-items:center;justify-content:space-between;background:#eaf0f4;padding:8px 10px;border-left:4px solid #245875}.ir-subject-head h3{font-size:15px;margin:0}.ir-average{text-align:right}.ir-average strong{font-size:15px;color:#245875}.ir-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:12px}.ir-table th{background:#f7f8f9;color:#52616b;font-size:10px;text-transform:uppercase;text-align:left}.ir-table th,.ir-table td{border-bottom:1px solid #dce2e6;padding:7px 9px;vertical-align:middle}.ir-table th:first-child,.ir-date{width:17%}.ir-table th:last-child,.ir-score{width:19%;text-align:center}.ir-table td:nth-child(2){width:64%}.ir-table td small{display:block;color:#66737c;font-size:10px;margin-top:2px}.ir-score{font-size:13px;font-weight:700}.ir-score.is-low{color:#b42318}.ir-score.is-np{color:#a15c00}.ir-score.is-i{color:#526a83}.ir-footer{border-top:1px solid #ccd5db;margin-top:10px;padding-top:8px;font-size:10px;color:#5d6871}.ir-pdf-wrap{position:fixed;left:-10000px;top:0;z-index:-1}
+/* Responsive individual report: keep on-screen view within the phone viewport */
+#crossStudentReport.ir-report{display:block;width:100%;max-width:100%;min-width:0;overflow:hidden;box-sizing:border-box}
+#crossStudentReport .ir-overview{width:100%;min-width:0;box-sizing:border-box}
+#crossStudentReport .ir-table{width:100%;max-width:100%;min-width:0;table-layout:fixed}
+#crossStudentReport .ir-table th,#crossStudentReport .ir-table td{overflow-wrap:anywhere;word-break:normal}
+#crossStudentReport .ir-table th:first-child,#crossStudentReport .ir-table td:first-child{width:19%}
+#crossStudentReport .ir-table th:nth-child(2),#crossStudentReport .ir-table td:nth-child(2){width:59%}
+#crossStudentReport .ir-table th:last-child,#crossStudentReport .ir-table td:last-child{width:22%;text-align:center}
+#crossStudentReport .report-actions{display:flex;flex-wrap:wrap;margin:10px 0}
+#crossStudentReport .report-actions button{flex:1 1 130px;min-width:0}
+@media(max-width:650px){
+ #crossStudentReport.ir-report{padding:10px;margin:10px 0;border-radius:9px}
+ #crossStudentReport .ir-overview{display:block;padding:10px}
+ #crossStudentReport .ir-overview>div:first-child{width:100%;border-right:0;border-bottom:1px solid #cbd5dc;padding:0 0 8px;margin-bottom:8px}
+ #crossStudentReport .ir-summary{grid-template-columns:1fr 1fr;gap:6px 10px}
+ #crossStudentReport .ir-summary-item{font-size:11px;min-width:0}
+ #crossStudentReport .ir-table{font-size:11px}
+ #crossStudentReport .ir-table th,#crossStudentReport .ir-table td{padding:6px 4px}
+ #crossStudentReport .ir-table th:first-child,#crossStudentReport .ir-table td:first-child{width:20%}
+ #crossStudentReport .ir-table th:nth-child(2),#crossStudentReport .ir-table td:nth-child(2){width:58%}
+ #crossStudentReport .ir-table th:last-child,#crossStudentReport .ir-table td:last-child{width:22%}
+ #crossStudentReport .ir-table td small{font-size:9px}
+}
 @media(max-width:650px){.ir-report{padding:11px}.ir-summary{grid-template-columns:1fr}.ir-overview>div:first-child{width:38%}.ir-table{font-size:11px}.ir-table th,.ir-table td{padding:6px 5px}.ir-table th:first-child,.ir-date{width:20%}.ir-table th:last-child,.ir-score{width:22%}}
 </style></head>
 <body><div class="app">
