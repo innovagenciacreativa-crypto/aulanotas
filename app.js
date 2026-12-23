@@ -283,35 +283,57 @@ function individualPdfElement(){
  return wrap;
 }
 async function exportIndividualPdf(share){
- const el=individualPdfElement();if(!el){alert('Primero genera el informe individual.');return}
- if(!window.html2pdf){alert('No se pudo cargar el generador PDF. Comprueba tu conexión.');return}
- const title=el.querySelector('.ir-header p')?.textContent||'AulaNotas';
+ const source=$('crossReport')?.querySelector('#crossStudentReport');
+ if(!source){alert('Primero genera el informe individual.');return}
+ const title=source.querySelector('.ir-header p')?.textContent||'AulaNotas';
  const filename='AulaNotas_Desempeno_'+title.replace(/[^a-z0-9]+/gi,'_')+'.pdf';
+ /* Usar el motor de impresión del navegador evita el canvas vacío de html2pdf en Android. */
+ const report=source.cloneNode(true);
+ report.querySelectorAll('.no-print,button').forEach(x=>x.remove());
+ const win=window.open('','_blank');
+ if(!win){alert('El navegador bloqueó la ventana de impresión. Permite las ventanas emergentes para AulaNotas y vuelve a intentarlo.');return}
+ const css=`
+ @page{size:A4 portrait;margin:10mm}
+ *{box-sizing:border-box}
+ html,body{margin:0;padding:0;background:#fff;color:#18232c;font-family:Arial,sans-serif}
+ body{font-size:11px}
+ .ir-report{width:100%;max-width:100%;background:#fff;color:#18232c;border:0;border-radius:0;padding:0;margin:0}
+ .ir-header{border-bottom:2px solid #245875;padding-bottom:8px;margin-bottom:10px}
+ .ir-brand{font-size:18px;font-weight:800;color:#245875}
+ .ir-brand span{font-size:9px;letter-spacing:1px;color:#536575;margin-left:8px}
+ .ir-header h2{font-size:17px;margin:8px 0 3px}
+ .ir-header p{font-size:10px;color:#536575;margin:0}
+ .ir-overview{display:flex;gap:12px;align-items:stretch;background:#f1f5f7;border:1px solid #d6e0e6;border-radius:6px;padding:9px;margin-bottom:12px}
+ .ir-overview>div:first-child{width:34%;border-right:1px solid #cbd5dc;padding-right:10px}
+ .ir-overview small,.ir-average small{display:block;font-size:8px;color:#5b6872}
+ .ir-overview>div:first-child strong{font-size:23px;color:#245875}
+ .ir-summary{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:4px 12px}
+ .ir-summary-item{display:flex;justify-content:space-between;gap:5px;font-size:9px}
+ .ir-subject{margin:0 0 10px;break-inside:avoid;page-break-inside:avoid}
+ .ir-subject-head{display:flex;align-items:center;justify-content:space-between;background:#eaf0f4;padding:5px 8px;border-left:3px solid #245875}
+ .ir-subject-head h3{font-size:12px;margin:0}
+ .ir-average{text-align:right}
+ .ir-average strong{font-size:12px;color:#245875}
+ .ir-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:9.5px}
+ .ir-table th{background:#f7f8f9;color:#52616b;font-size:8px;text-transform:uppercase;text-align:left}
+ .ir-table th,.ir-table td{border-bottom:1px solid #dce2e6;padding:4px 7px;vertical-align:middle}
+ .ir-table th:first-child,.ir-date{width:17%}
+ .ir-table th:last-child,.ir-score{width:19%;text-align:center}
+ .ir-table td:nth-child(2){width:64%}
+ .ir-table td small{display:block;color:#66737c;font-size:8px;margin-top:1px}
+ .ir-score{font-size:10px;font-weight:700}
+ .ir-score.is-low{color:#b42318}.ir-score.is-np{color:#a15c00}.ir-score.is-i{color:#526a83}
+ .ir-footer{border-top:1px solid #ccd5db;margin-top:8px;padding-top:6px;font-size:8px;color:#5d6871}
+ .ir-subject{break-inside:avoid;page-break-inside:avoid}
+ `;
  try{
-  /* El clon debe estar montado antes de medirlo: medirlo desconectado devuelve 0x0 y produce un PDF vacío. */
-  el.style.cssText+=';position:fixed!important;left:0!important;top:0!important;width:190mm!important;min-height:20mm!important;opacity:.01!important;z-index:-1!important;display:block!important;visibility:visible!important;overflow:visible!important';
-  document.body.appendChild(el);
-  if(document.fonts?.ready)await document.fonts.ready;
-  await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
-  const width=Math.max(el.scrollWidth,Math.ceil(el.getBoundingClientRect().width),700);
-  const height=Math.max(el.scrollHeight,Math.ceil(el.getBoundingClientRect().height),500);
-  if(!width||!height)throw new Error('El informe no tiene dimensiones válidas para exportar.');
-  const options={margin:[9,10,10,10],image:{type:'jpeg',quality:0.97},html2canvas:{scale:2,useCORS:true,backgroundColor:'#ffffff',scrollX:0,scrollY:0,windowWidth:width,windowHeight:height,width:width,height:height},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},pagebreak:{mode:['css','legacy'],avoid:['.ir-subject']}};
-  const pdf=await window.html2pdf().set(options).from(el).toPdf().get('pdf');
-  const blob=pdf.output('blob');
-  el.remove();
-  if(!(blob instanceof Blob)||blob.size<8000)throw new Error('El PDF generado no contiene suficiente información ('+(blob?.size||0)+' bytes).');
-  const file=new File([blob],filename,{type:'application/pdf'});
-  if(share&&navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
-   await navigator.share({files:[file],title:'Informe de desempeño de '+title,text:'Informe individual generado con AulaNotas.'});return;
-  }
-  const url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download=filename;link.style.display='none';document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),120000);
-  if(share)alert('Este navegador no permite compartir archivos directamente. El PDF completo se descargó; ahora puedes adjuntarlo desde Descargas.');
- }catch(err){
-  el.remove();
-  if(err?.name==='AbortError')return;
-  console.error(err);alert('No se pudo generar el PDF correctamente. '+(err?.message||'Inténtalo nuevamente.'));
- }
+  win.document.open();
+  win.document.write('<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+filename+'</title><style>'+css+'</style></head><body>'+report.outerHTML+'</body></html>');
+  win.document.close();
+  const doPrint=()=>{win.focus();setTimeout(()=>win.print(),350)};
+  if(win.document.readyState==='complete')doPrint();else win.onload=doPrint;
+  if(share)alert('Se abrirá la vista de impresión del navegador. Elige «Guardar como PDF» y luego podrás compartir el archivo.');
+ }catch(err){try{win.close()}catch(_){}console.error(err);alert('No se pudo abrir la vista de impresión: '+(err?.message||'error desconocido'))}
 }
 function renderAllCourseStudentReport(){
  const {grade,year,period,courses}=reportScope(),host=$('crossReport'),name=$('reportStudent')?.value;
